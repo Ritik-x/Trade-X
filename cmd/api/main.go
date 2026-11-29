@@ -9,6 +9,7 @@ import (
 
 	"tradex/internal/cache"
 	"tradex/internal/config"
+	"tradex/internal/database"
 	"tradex/internal/middleware"
 	"tradex/internal/modules/auth"
 	"tradex/internal/modules/market"
@@ -16,11 +17,21 @@ import (
 	"tradex/internal/modules/portfolio"
 	"tradex/internal/modules/watchlist"
 
-	"tradex/internal/database"
-
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+
+	_ "tradex/docs"
 )
 
+// @title TradeX API
+// @version 1.0
+// @description REST API documentation for the TradeX paper trading platform.
+// @host localhost:8080
+// @BasePath /api/v1
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 func main() {
 	if err := run(); err != nil {
 		log.Fatal(err)
@@ -58,7 +69,7 @@ func run() error {
 
 	router.Use(gin.Logger())
 	router.Use(gin.Recovery())
-
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	// 4. Application health endpoint.
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
