@@ -24,3 +24,11 @@ type PortfolioSummary struct {
 	UnrealizedPnL  string              `json:"unrealized_pnl"`
 	Positions      []PortfolioPosition `json:"positions"`
 }
+
+type PortfolioSummaryAPIResponse struct {
+	Data PortfolioSummary `json:"data"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error" example:"unauthorized"`
+}

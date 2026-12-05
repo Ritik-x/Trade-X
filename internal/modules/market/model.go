@@ -19,3 +19,24 @@ type Instrument struct {
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
+
+type InstrumentListAPIResponse struct {
+	Data []Instrument `json:"data"`
+}
+
+type InstrumentAPIResponse struct {
+	Data Instrument `json:"data"`
+}
+
+type QuoteAPIResponse struct {
+	Data Quote `json:"data"`
+}
+
+type RefreshQuoteAPIResponse struct {
+	Message string `json:"message" example:"market quote refreshed successfully"`
+	Data    Quote  `json:"data"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error" example:"instrument not found"`
+}

@@ -19,6 +19,14 @@ func NewHandler(service *Service) *Handler {
 	}
 }
 
+// GetAll returns all available market instruments.
+// @Summary Get all stocks
+// @Description Returns all available stock instruments.
+// @Tags Market
+// @Produce json
+// @Success 200 {object} InstrumentListAPIResponse
+// @Failure 500 {object} ErrorResponse
+// @Router /stocks [get]
 func (h *Handler) GetAll(c *gin.Context) {
 	instruments, err := h.service.GetAll(c.Request.Context())
 	if err != nil {
@@ -33,6 +41,18 @@ func (h *Handler) GetAll(c *gin.Context) {
 	})
 }
 
+// GetBySymbol returns an instrument by exchange and symbol.
+// @Summary Get stock details
+// @Description Returns instrument details for the specified exchange and symbol.
+// @Tags Market
+// @Produce json
+// @Param exchange path string true "Stock exchange" example(NSE)
+// @Param symbol path string true "Stock symbol" example(RELIANCE)
+// @Success 200 {object} InstrumentAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Failure 500 {object} ErrorResponse
+// @Router /stocks/{exchange}/{symbol} [get]
 func (h *Handler) GetBySymbol(c *gin.Context) {
 	exchange := c.Param("exchange")
 	symbol := c.Param("symbol")
@@ -68,6 +88,18 @@ func (h *Handler) GetBySymbol(c *gin.Context) {
 	})
 }
 
+// GetQuote returns the latest stored market quote.
+// @Summary Get stock quote
+// @Description Returns the latest stored quote for the specified stock.
+// @Tags Market
+// @Produce json
+// @Param exchange path string true "Stock exchange" example(NSE)
+// @Param symbol path string true "Stock symbol" example(RELIANCE)
+// @Success 200 {object} QuoteAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Failure 500 {object} ErrorResponse
+// @Router /stocks/{exchange}/{symbol}/quote [get]
 func (h *Handler) GetQuote(c *gin.Context) {
 	quote, err := h.service.GetQuote(
 		c.Request.Context(),
@@ -108,6 +140,18 @@ func (h *Handler) GetQuote(c *gin.Context) {
 	})
 }
 
+// RefreshQuote fetches and stores the latest market quote.
+// @Summary Refresh stock quote
+// @Description Fetches the latest quote from NSE and stores it in the database.
+// @Tags Market
+// @Produce json
+// @Param exchange path string true "Stock exchange" example(NSE)
+// @Param symbol path string true "Stock symbol" example(RELIANCE)
+// @Success 200 {object} RefreshQuoteAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Failure 502 {object} ErrorResponse
+// @Router /stocks/{exchange}/{symbol}/refresh [post]
 func (h *Handler) RefreshQuote(c *gin.Context) {
 	quote, err := h.service.FetchAndStoreQuote(
 		c.Request.Context(),

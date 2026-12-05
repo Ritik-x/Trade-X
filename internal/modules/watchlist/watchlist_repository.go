@@ -266,3 +266,24 @@ func (r *WatchlistRepository) GetWatchlistStocks(
 
 	return stocks, nil
 }
+
+type CreateWatchlistAPIResponse struct {
+	Message string    `json:"message" example:"watchlist created successfully"`
+	Data    Watchlist `json:"data"`
+}
+
+type WatchlistListAPIResponse struct {
+	Data []Watchlist `json:"data"`
+}
+
+type WatchlistStocksAPIResponse struct {
+	Data []WatchlistStock `json:"data"`
+}
+
+type MessageAPIResponse struct {
+	Message string `json:"message" example:"stock added to watchlist successfully"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error" example:"unauthorized"`
+}

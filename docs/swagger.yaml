@@ -1,11 +1,1126 @@
 basePath: /api/v1
+definitions:
+  auth.ErrorResponse:
+    properties:
+      error:
+        example: invalid request payload
+        type: string
+    type: object
+  auth.LoginAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/auth.LoginResponse'
+      message:
+        example: login successful
+        type: string
+    type: object
+  auth.LoginRequest:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.LoginResponse:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        type: integer
+      refresh_token:
+        type: string
+      refresh_token_expires_in:
+        type: integer
+      token_type:
+        type: string
+      user:
+        $ref: '#/definitions/auth.RegisterResponse'
+    type: object
+  auth.LogoutAPIResponse:
+    properties:
+      message:
+        example: logged out successfully
+        type: string
+    type: object
+  auth.LogoutRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  auth.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  auth.RegisterAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/auth.RegisterResponse'
+      message:
+        example: user registered successfully
+        type: string
+    type: object
+  auth.RegisterRequest:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      full_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    type: object
+  auth.RegisterResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+    type: object
+  auth.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  auth.UserAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/auth.User'
+    type: object
+  market.ErrorResponse:
+    properties:
+      error:
+        example: instrument not found
+        type: string
+    type: object
+  market.Instrument:
+    properties:
+      company_name:
+        type: string
+      created_at:
+        type: string
+      exchange:
+        type: string
+      id:
+        type: string
+      instrument_type:
+        type: string
+      is_active:
+        type: boolean
+      symbol:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  market.InstrumentAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/market.Instrument'
+    type: object
+  market.InstrumentListAPIResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/market.Instrument'
+        type: array
+    type: object
+  market.Quote:
+    properties:
+      change_percent:
+        type: string
+      high_price:
+        type: string
+      instrument_id:
+        type: string
+      last_price:
+        type: string
+      last_updated_at:
+        type: string
+      low_price:
+        type: string
+      market_status:
+        type: string
+      open_price:
+        type: string
+      previous_close:
+        type: string
+      price_change:
+        type: string
+      volume:
+        type: integer
+    type: object
+  market.QuoteAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/market.Quote'
+    type: object
+  market.RefreshQuoteAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/market.Quote'
+      message:
+        example: market quote refreshed successfully
+        type: string
+    type: object
+  order.ErrorResponse:
+    properties:
+      error:
+        example: invalid request body
+        type: string
+    type: object
+  order.MessageOrderAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/order.Order'
+      message:
+        example: order cancelled successfully
+        type: string
+    type: object
+  order.Order:
+    properties:
+      created_at:
+        type: string
+      executed_at:
+        type: string
+      execution_price:
+        type: string
+      id:
+        type: string
+      idempotency_key:
+        type: string
+      instrument_id:
+        type: string
+      order_type:
+        type: string
+      price_at_order:
+        type: string
+      quantity:
+        type: integer
+      rejection_reason:
+        type: string
+      side:
+        type: string
+      status:
+        type: string
+      total_amount:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  order.OrderAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/order.Order'
+      message:
+        example: order placed successfully
+        type: string
+    type: object
+  order.OrderListAPIResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/order.Order'
+        type: array
+    type: object
+  order.PaperAccount:
+    properties:
+      cash_balance:
+        type: string
+      currency:
+        type: string
+      id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  order.PaperAccountAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/order.PaperAccount'
+    type: object
+  order.PaperPortfolioAPIResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/order.PaperPosition'
+        type: array
+    type: object
+  order.PaperPosition:
+    properties:
+      average_buy_price:
+        type: string
+      company_name:
+        type: string
+      exchange:
+        type: string
+      instrument_id:
+        type: string
+      quantity:
+        type: integer
+      symbol:
+        type: string
+    type: object
+  order.PlaceOrderRequest:
+    properties:
+      instrument_id:
+        type: string
+      quantity:
+        type: integer
+      side:
+        type: string
+    required:
+    - instrument_id
+    - quantity
+    - side
+    type: object
+  portfolio.ErrorResponse:
+    properties:
+      error:
+        example: unauthorized
+        type: string
+    type: object
+  portfolio.PortfolioPosition:
+    properties:
+      average_buy_price:
+        type: string
+      company_name:
+        type: string
+      current_price:
+        type: string
+      exchange:
+        type: string
+      instrument_id:
+        type: string
+      invested_value:
+        type: string
+      market_status:
+        type: string
+      market_value:
+        type: string
+      quantity:
+        type: integer
+      symbol:
+        type: string
+      unrealized_pnl:
+        type: string
+    type: object
+  portfolio.PortfolioSummary:
+    properties:
+      cash_balance:
+        type: string
+      current_value:
+        type: string
+      invested_value:
+        type: string
+      positions:
+        items:
+          $ref: '#/definitions/portfolio.PortfolioPosition'
+        type: array
+      total_portfolio:
+        type: string
+      unrealized_pnl:
+        type: string
+    type: object
+  portfolio.PortfolioSummaryAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/portfolio.PortfolioSummary'
+    type: object
+  watchlist.AddStockRequest:
+    properties:
+      instrument_id:
+        type: string
+    required:
+    - instrument_id
+    type: object
+  watchlist.CreateWatchlistAPIResponse:
+    properties:
+      data:
+        $ref: '#/definitions/watchlist.Watchlist'
+      message:
+        example: watchlist created successfully
+        type: string
+    type: object
+  watchlist.CreateWatchlistRequest:
+    properties:
+      name:
+        example: My Watchlist
+        type: string
+    required:
+    - name
+    type: object
+  watchlist.ErrorResponse:
+    properties:
+      error:
+        example: unauthorized
+        type: string
+    type: object
+  watchlist.MessageAPIResponse:
+    properties:
+      message:
+        example: stock added to watchlist successfully
+        type: string
+    type: object
+  watchlist.Watchlist:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  watchlist.WatchlistListAPIResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/watchlist.Watchlist'
+        type: array
+    type: object
+  watchlist.WatchlistStock:
+    properties:
+      change_percent:
+        type: string
+      company_name:
+        type: string
+      exchange:
+        type: string
+      instrument_id:
+        type: string
+      last_price:
+        type: string
+      last_updated_at:
+        type: string
+      market_status:
+        type: string
+      price_change:
+        type: string
+      symbol:
+        type: string
+    type: object
+  watchlist.WatchlistStocksAPIResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/watchlist.WatchlistStock'
+        type: array
+    type: object
 host: localhost:8080
 info:
   contact: {}
   description: REST API documentation for the TradeX paper trading platform.
   title: TradeX API
   version: "1.0"
-paths: {}
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates the user and returns access and refresh tokens.
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.LoginAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: User login
+      tags:
+      - Authentication
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Revokes the session associated with the supplied refresh token.
+      parameters:
+      - description: Refresh token
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LogoutRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.LogoutAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: User logout
+      tags:
+      - Authentication
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Exchanges a valid refresh token for a new access token and refresh
+        token.
+      parameters:
+      - description: Refresh token
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: Refresh authentication tokens
+      tags:
+      - Authentication
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates an account using full name, email and password.
+      parameters:
+      - description: Registration details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/auth.RegisterAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      summary: Register a new user
+      tags:
+      - Authentication
+  /orders:
+    get:
+      description: Returns all orders belonging to the authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/order.OrderListAPIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get order history
+      tags:
+      - Orders
+    post:
+      consumes:
+      - application/json
+      description: Places a buy or sell order for the authenticated user.
+      parameters:
+      - description: Order details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/order.PlaceOrderRequest'
+      - description: Unique key to prevent duplicate order submissions
+        in: header
+        name: Idempotency-Key
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/order.OrderAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Place an order
+      tags:
+      - Orders
+  /orders/{id}/cancel:
+    post:
+      description: Cancels the specified order for the authenticated user.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/order.MessageOrderAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Cancel an order
+      tags:
+      - Orders
+  /orders/{id}/execute:
+    post:
+      description: Executes the specified order using the latest available market
+        price.
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/order.OrderAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Execute an order
+      tags:
+      - Orders
+  /paper-trading/account:
+    get:
+      description: Returns the authenticated user's paper trading account and cash
+        balance.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/order.PaperAccountAPIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get paper trading account
+      tags:
+      - Paper Trading
+  /paper-trading/portfolio:
+    get:
+      description: Returns all stock positions held in the authenticated user's paper
+        trading account.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/order.PaperPortfolioAPIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/order.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get paper trading portfolio
+      tags:
+      - Paper Trading
+  /portfolio:
+    get:
+      description: Returns cash balance, portfolio valuation, unrealized P&L, and
+        individual positions.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/portfolio.PortfolioSummaryAPIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/portfolio.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/portfolio.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get portfolio summary
+      tags:
+      - Portfolio
+  /stocks:
+    get:
+      description: Returns all available stock instruments.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/market.InstrumentListAPIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+      summary: Get all stocks
+      tags:
+      - Market
+  /stocks/{exchange}/{symbol}:
+    get:
+      description: Returns instrument details for the specified exchange and symbol.
+      parameters:
+      - description: Stock exchange
+        example: NSE
+        in: path
+        name: exchange
+        required: true
+        type: string
+      - description: Stock symbol
+        example: RELIANCE
+        in: path
+        name: symbol
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/market.InstrumentAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+      summary: Get stock details
+      tags:
+      - Market
+  /stocks/{exchange}/{symbol}/quote:
+    get:
+      description: Returns the latest stored quote for the specified stock.
+      parameters:
+      - description: Stock exchange
+        example: NSE
+        in: path
+        name: exchange
+        required: true
+        type: string
+      - description: Stock symbol
+        example: RELIANCE
+        in: path
+        name: symbol
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/market.QuoteAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+      summary: Get stock quote
+      tags:
+      - Market
+  /stocks/{exchange}/{symbol}/refresh:
+    post:
+      description: Fetches the latest quote from NSE and stores it in the database.
+      parameters:
+      - description: Stock exchange
+        example: NSE
+        in: path
+        name: exchange
+        required: true
+        type: string
+      - description: Stock symbol
+        example: RELIANCE
+        in: path
+        name: symbol
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/market.RefreshQuoteAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/market.ErrorResponse'
+      summary: Refresh stock quote
+      tags:
+      - Market
+  /users/me:
+    get:
+      description: Returns the profile of the currently authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.UserAPIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/auth.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current user
+      tags:
+      - Authentication
+  /watchlists:
+    get:
+      description: Returns all watchlists created by the authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/watchlist.WatchlistListAPIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get all watchlists
+      tags:
+      - Watchlists
+    post:
+      consumes:
+      - application/json
+      description: Creates a watchlist for the authenticated user.
+      parameters:
+      - description: Watchlist details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/watchlist.CreateWatchlistRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/watchlist.CreateWatchlistAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create watchlist
+      tags:
+      - Watchlists
+  /watchlists/{id}/stocks:
+    get:
+      description: Returns stocks and their latest available market data for a watchlist.
+      parameters:
+      - description: Watchlist ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/watchlist.WatchlistStocksAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get watchlist stocks
+      tags:
+      - Watchlists
+    post:
+      consumes:
+      - application/json
+      description: Adds an instrument to the specified watchlist.
+      parameters:
+      - description: Watchlist ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Instrument details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/watchlist.AddStockRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/watchlist.MessageAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Add stock to watchlist
+      tags:
+      - Watchlists
+  /watchlists/{id}/stocks/{instrument_id}:
+    delete:
+      description: Removes the specified instrument from the watchlist.
+      parameters:
+      - description: Watchlist ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Instrument ID
+        example: 550e8400-e29b-41d4-a716-446655440001
+        in: path
+        name: instrument_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/watchlist.MessageAPIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/watchlist.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Remove stock from watchlist
+      tags:
+      - Watchlists
 securityDefinitions:
   BearerAuth:
     in: header

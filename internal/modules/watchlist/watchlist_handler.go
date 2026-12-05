@@ -19,15 +19,28 @@ func NewHandler(service *WatchlistService) *Handler {
 	}
 }
 
-type createWatchlistRequest struct {
-	Name string `json:"name" binding:"required"`
+type CreateWatchlistRequest struct {
+	Name string `json:"name" binding:"required" example:"My Watchlist"`
 }
 
-type addStockRequest struct {
+type AddStockRequest struct {
 	InstrumentID uuid.UUID `json:"instrument_id" binding:"required"`
 }
 
 // POST /api/v1/watchlists
+
+// Create creates a new watchlist.
+// @Summary Create watchlist
+// @Description Creates a watchlist for the authenticated user.
+// @Tags Watchlists
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body CreateWatchlistRequest true "Watchlist details"
+// @Success 201 {object} CreateWatchlistAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Router /watchlists [post]
 func (h *Handler) Create(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -37,7 +50,7 @@ func (h *Handler) Create(c *gin.Context) {
 		return
 	}
 
-	var req createWatchlistRequest
+	var req CreateWatchlistRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "watchlist name is required",
@@ -64,6 +77,17 @@ func (h *Handler) Create(c *gin.Context) {
 }
 
 // GET /api/v1/watchlists
+
+// GetAll returns all watchlists belonging to the authenticated user.
+// @Summary Get all watchlists
+// @Description Returns all watchlists created by the authenticated user.
+// @Tags Watchlists
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} WatchlistListAPIResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 500 {object} ErrorResponse
+// @Router /watchlists [get]
 func (h *Handler) GetAll(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -90,6 +114,21 @@ func (h *Handler) GetAll(c *gin.Context) {
 }
 
 // POST /api/v1/watchlists/:id/stocks
+
+// AddStock adds a stock to a watchlist.
+// @Summary Add stock to watchlist
+// @Description Adds an instrument to the specified watchlist.
+// @Tags Watchlists
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Watchlist ID" example(550e8400-e29b-41d4-a716-446655440000)
+// @Param request body AddStockRequest true "Instrument details"
+// @Success 200 {object} MessageAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 409 {object} ErrorResponse
+// @Router /watchlists/{id}/stocks [post]
 func (h *Handler) AddStock(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -107,7 +146,7 @@ func (h *Handler) AddStock(c *gin.Context) {
 		return
 	}
 
-	var req addStockRequest
+	var req AddStockRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "valid instrument_id is required",
@@ -134,6 +173,20 @@ func (h *Handler) AddStock(c *gin.Context) {
 }
 
 // DELETE /api/v1/watchlists/:id/stocks/:instrument_id
+
+// RemoveStock removes a stock from a watchlist.
+// @Summary Remove stock from watchlist
+// @Description Removes the specified instrument from the watchlist.
+// @Tags Watchlists
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Watchlist ID" example(550e8400-e29b-41d4-a716-446655440000)
+// @Param instrument_id path string true "Instrument ID" example(550e8400-e29b-41d4-a716-446655440001)
+// @Success 200 {object} MessageAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Router /watchlists/{id}/stocks/{instrument_id} [delete]
 func (h *Handler) RemoveStock(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -178,6 +231,19 @@ func (h *Handler) RemoveStock(c *gin.Context) {
 }
 
 // GET /api/v1/watchlists/:id/stocks
+
+// GetStocks returns all stocks in a watchlist.
+// @Summary Get watchlist stocks
+// @Description Returns stocks and their latest available market data for a watchlist.
+// @Tags Watchlists
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Watchlist ID" example(550e8400-e29b-41d4-a716-446655440000)
+// @Success 200 {object} WatchlistStocksAPIResponse
+// @Failure 400 {object} ErrorResponse
+// @Failure 401 {object} ErrorResponse
+// @Failure 500 {object} ErrorResponse
+// @Router /watchlists/{id}/stocks [get]
 func (h *Handler) GetStocks(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {

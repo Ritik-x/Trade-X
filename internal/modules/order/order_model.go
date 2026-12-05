@@ -30,3 +30,33 @@ type PlaceOrderRequest struct {
 	Quantity       int64     `json:"quantity" binding:"required"`
 	IdempotencyKey string    `json:"-"`
 }
+
+type OrderAPIResponse struct {
+	Message string `json:"message" example:"order placed successfully"`
+	Data    Order  `json:"data"`
+}
+
+type OrderListAPIResponse struct {
+	Data []Order `json:"data"`
+}
+
+type PaperAccountAPIResponse struct {
+	Data PaperAccount `json:"data"`
+}
+
+type PaperPortfolioAPIResponse struct {
+	Data []PaperPosition `json:"data"`
+}
+
+type MessageOrderAPIResponse struct {
+	Message string `json:"message" example:"order cancelled successfully"`
+	Data    Order  `json:"data"`
+}
+
+type OrderMessageAPIResponse struct {
+	Message string `json:"message" example:"order executed successfully"`
+}
+
+type ErrorResponse struct {
+	Error string `json:"error" example:"invalid request body"`
+}

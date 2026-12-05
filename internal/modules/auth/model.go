@@ -59,3 +59,25 @@ type RefreshRequest struct {
 type LogoutRequest struct {
 	RefreshToken string `json:"refresh_token" binding:"required"`
 }
+
+type ErrorResponse struct {
+	Error string `json:"error" example:"invalid request payload"`
+}
+
+type RegisterAPIResponse struct {
+	Message string           `json:"message" example:"user registered successfully"`
+	Data    RegisterResponse `json:"data"`
+}
+
+type LoginAPIResponse struct {
+	Message string        `json:"message" example:"login successful"`
+	Data    LoginResponse `json:"data"`
+}
+
+type UserAPIResponse struct {
+	Data User `json:"data"`
+}
+
+type LogoutAPIResponse struct {
+	Message string `json:"message" example:"logged out successfully"`
+}
