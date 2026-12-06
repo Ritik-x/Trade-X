@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"tradex/internal/middleware"
 
@@ -103,6 +104,8 @@ func (h *Handler) Login(c *gin.Context) {
 			})
 
 		default:
+			log.Printf("login failed: %v", err)
+
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": "failed to login",
 			})
