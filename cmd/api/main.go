@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"tradex/internal/cache"
@@ -17,6 +18,7 @@ import (
 	"tradex/internal/modules/portfolio"
 	"tradex/internal/modules/watchlist"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -69,6 +71,25 @@ func run() error {
 
 	router.Use(gin.Logger())
 	router.Use(gin.Recovery())
+
+	router.Use(gin.Logger())
+	router.Use(gin.Recovery())
+
+	router.Use(cors.New(cors.Config{
+		AllowOriginFunc: func(origin string) bool {
+			return origin == "https://trading-frontend-two-green.vercel.app" ||
+				origin == "http://localhost:3000" ||
+				(strings.HasPrefix(origin, "https://trading-frontend-") &&
+					strings.HasSuffix(origin, "-ritik-gargs-projects.vercel.app"))
+		},
+		AllowMethods:  []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:  []string{"Origin", "Content-Type", "Authorization"},
+		ExposeHeaders: []string{"Content-Length"},
+		MaxAge:        12 * time.Hour,
+	}))
+
+	// router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	// 4. Application health endpoint.
 	router.GET("/health", func(c *gin.Context) {
