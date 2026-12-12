@@ -106,6 +106,12 @@ func (s *Service) GetQuote(
 		instrument.ID,
 	)
 	if err != nil {
+		// Backfill missing quotes on first read for NSE instruments.
+		if err.Error() == "quote not found" && exchange == "NSE" {
+			if fetched, fetchErr := s.FetchAndStoreQuote(ctx, exchange, symbol); fetchErr == nil {
+				return fetched, nil
+			}
+		}
 		return nil, err
 	}
 

@@ -78,7 +78,7 @@ func run() error {
 	router.Use(cors.New(cors.Config{
 		AllowOriginFunc: func(origin string) bool {
 			return origin == "https://trading-frontend-two-green.vercel.app" ||
-				origin == "http://localhost:3000" ||
+				origin == "http://localhost:3001" ||
 				(strings.HasPrefix(origin, "https://trading-frontend-") &&
 					strings.HasSuffix(origin, "-ritik-gargs-projects.vercel.app"))
 		},

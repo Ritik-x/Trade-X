@@ -15,6 +15,7 @@ const nseMCPURL = "https://mcp.nseindia.in/cmmkt/mcp"
 
 type NSEClient struct {
 	httpClient *http.Client
+	baseURL    string
 }
 
 func NewNSEClient() *NSEClient {
@@ -22,6 +23,7 @@ func NewNSEClient() *NSEClient {
 		httpClient: &http.Client{
 			Timeout: 30 * time.Second,
 		},
+		baseURL: nseMCPURL,
 	}
 }
 
@@ -100,10 +102,6 @@ func (c *NSEClient) GetStockQuote(
 		return nil, fmt.Errorf("initialize NSE session: %w", err)
 	}
 
-	if sessionID == "" {
-		return nil, fmt.Errorf("NSE did not return a session ID")
-	}
-
 	// Step 2: Complete MCP initialization.
 	notification := nseRequest{
 		JSONRPC: "2.0",
@@ -129,7 +127,7 @@ func (c *NSEClient) GetStockQuote(
 
 	var rawResponse nseToolResponse
 
-	if _, err := c.sendSSE(ctx, quoteRequest, sessionID, &rawResponse); err != nil {
+	if _, err := c.sendMCPRequest(ctx, quoteRequest, sessionID, &rawResponse); err != nil {
 		return nil, fmt.Errorf("fetch NSE stock quote: %w", err)
 	}
 
@@ -161,53 +159,67 @@ func (c *NSEClient) GetStockQuote(
 	return &quote, nil
 }
 
-func (c *NSEClient) sendJSON(
+func (c *NSEClient) doPost(
 	ctx context.Context,
 	payload nseRequest,
-	result any,
 	sessionID string,
-) (string, error) {
-
+) ([]byte, string, string, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
-		return "", err
+		return nil, "", "", err
+	}
+
+	targetURL := c.baseURL
+	if targetURL == "" {
+		targetURL = nseMCPURL
 	}
 
 	req, err := http.NewRequestWithContext(
 		ctx,
 		http.MethodPost,
-		nseMCPURL,
+		targetURL,
 		bytes.NewReader(data),
 	)
 	if err != nil {
-		return "", err
+		return nil, "", "", err
 	}
 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
 
-	// Attach the existing MCP session ID to subsequent requests.
+	// Attach the MCP session ID only when the server provided one.
 	if sessionID != "" {
 		req.Header.Set("Mcp-Session-Id", sessionID)
 	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return "", err
+		return nil, "", "", err
 	}
 	defer resp.Body.Close()
-	if sessionID != "" {
-		req.Header.Set("Mcp-Session-Id", sessionID)
-	}
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", err
+		return nil, "", "", err
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("NSE HTTP status %d: %s",
+		return nil, "", "", fmt.Errorf("NSE HTTP status %d: %s",
 			resp.StatusCode, string(body))
+	}
+
+	return body, resp.Header.Get("Content-Type"), resp.Header.Get("Mcp-Session-Id"), nil
+}
+
+func (c *NSEClient) sendJSON(
+	ctx context.Context,
+	payload nseRequest,
+	result any,
+	sessionID string,
+) (string, error) {
+	body, _, newSessionID, err := c.doPost(ctx, payload, sessionID)
+	if err != nil {
+		return "", err
 	}
 
 	if result != nil && len(body) > 0 {
@@ -216,49 +228,33 @@ func (c *NSEClient) sendJSON(
 		}
 	}
 
-	return resp.Header.Get("Mcp-Session-Id"), nil
+	if newSessionID != "" {
+		return newSessionID, nil
+	}
+
+	return sessionID, nil
 }
 
-func (c *NSEClient) sendSSE(
+func (c *NSEClient) sendMCPRequest(
 	ctx context.Context,
 	payload nseRequest,
 	sessionID string,
 	result any,
 ) (string, error) {
-
-	data, err := json.Marshal(payload)
+	body, contentType, _, err := c.doPost(ctx, payload, sessionID)
 	if err != nil {
 		return "", err
 	}
 
-	req, err := http.NewRequestWithContext(
-		ctx,
-		http.MethodPost,
-		nseMCPURL,
-		bytes.NewReader(data),
-	)
-	if err != nil {
-		return "", err
-	}
+	trimmed := strings.TrimSpace(string(body))
+	isJSON := strings.Contains(strings.ToLower(contentType), "application/json") ||
+		strings.HasPrefix(trimmed, "{")
 
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json, text/event-stream")
-	req.Header.Set("Mcp-Session-Id", sessionID)
-
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", err
-	}
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("NSE HTTP status %d: %s",
-			resp.StatusCode, string(body))
+	if isJSON {
+		if err := json.Unmarshal([]byte(trimmed), result); err != nil {
+			return "", err
+		}
+		return sessionID, nil
 	}
 
 	for _, line := range strings.Split(string(body), "\n") {
@@ -269,6 +265,9 @@ func (c *NSEClient) sendSSE(
 		}
 
 		jsonData := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+		if jsonData == "" {
+			continue
+		}
 
 		if err := json.Unmarshal([]byte(jsonData), result); err != nil {
 			return "", err
@@ -277,5 +276,5 @@ func (c *NSEClient) sendSSE(
 		return sessionID, nil
 	}
 
-	return "", fmt.Errorf("NSE returned no SSE data event")
+	return "", fmt.Errorf("NSE returned no JSON or SSE data event")
 }
